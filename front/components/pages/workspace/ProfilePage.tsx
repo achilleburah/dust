@@ -1,5 +1,6 @@
 import { AgentSidebarMenu } from "@app/components/assistant/conversation/SidebarMenu";
 import { AccountSettings } from "@app/components/me/AccountSettings";
+import { OnboardingProgress } from "@app/components/me/OnboardingProgress";
 import { PendingInvitationsTable } from "@app/components/me/PendingInvitationsTable";
 import { ProfileTriggersTab } from "@app/components/me/ProfileTriggersTab";
 import { UserToolsTable } from "@app/components/me/UserToolsTable";
@@ -44,6 +45,7 @@ export function ProfilePage() {
     <Page>
       <Page.Header title="Personal Settings" icon={UserIcon} />
       <Page.Layout direction="vertical">
+        <OnboardingProgress owner={owner} />
         <AccountSettings owner={owner} />
 
         {isPendingInvitationsLoading ? (

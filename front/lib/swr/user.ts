@@ -10,6 +10,7 @@ import type { EmailProviderType } from "@app/lib/utils/email_provider_detection"
 import type { GetUserResponseBody } from "@app/pages/api/user";
 import type { GetUserMetadataResponseBody } from "@app/pages/api/user/metadata/[key]";
 import type { GetUserApprovalsResponseBody } from "@app/pages/api/w/[wId]/me/approvals";
+import type { GetOnboardingProgressResponseBody } from "@app/pages/api/w/[wId]/me/onboarding-progress";
 import type { GetPendingInvitationsResponseBody } from "@app/pages/api/w/[wId]/me/pending-invitations";
 import type { GetSlackNotificationResponseBody } from "@app/pages/api/w/[wId]/me/slack-notifications";
 import type { FavoritePlatform } from "@app/types/favorite_platforms";
@@ -84,6 +85,24 @@ export function useUserApprovals(owner: LightWorkspaceType) {
     isApprovalsLoading: !error && !data,
     isApprovalsError: error,
     mutateApprovals: mutate,
+  };
+}
+
+export function useOnboardingProgress(owner: LightWorkspaceType) {
+  const { fetcher } = useFetcher();
+  const onboardingProgressFetcher: Fetcher<GetOnboardingProgressResponseBody> =
+    fetcher;
+
+  const { data, error, mutate } = useSWRWithDefaults(
+    `/api/w/${owner.sId}/me/onboarding-progress`,
+    onboardingProgressFetcher
+  );
+
+  return {
+    onboardingProgress: data ?? null,
+    isOnboardingProgressLoading: !error && !data,
+    isOnboardingProgressError: error,
+    mutateOnboardingProgress: mutate,
   };
 }
 

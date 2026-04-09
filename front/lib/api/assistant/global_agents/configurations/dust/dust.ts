@@ -74,6 +74,7 @@ interface DustLikeGlobalAgentArgs {
   mcpServerViews: MCPServerViewsForGlobalAgentsMap;
   hasDeepDive: boolean;
   globalAgentContext?: GlobalAgentContext;
+  activationSummary?: string | null;
 }
 
 const INSTRUCTION_SECTIONS = {
@@ -218,6 +219,18 @@ Never explicitly say "I remember" or "based on our previous conversation" - just
 </memory_guidelines>`,
 };
 
+function buildActivationContext(activationSummary: string | null | undefined) {
+  if (!activationSummary) {
+    return null;
+  }
+
+  return `<workspace_activation_context>
+${activationSummary}
+
+Use this context only when the user asks what they should do next in Dust, how to roll out Dust further in their workspace, or what might be missing from setup/adoption.
+</workspace_activation_context>`;
+}
+
 const formatMemory = (memory: AgentMemoryResource) =>
   `- ${memory.content} (saved ${formatTimestampToFriendlyDate(new Date(memory.updatedAt).getTime(), "compactWithDay")}).`;
 
@@ -280,11 +293,13 @@ function buildInstructions({
   hasFilesystemTools,
   hasDataWarehouses,
   hasAgentMemory,
+  activationSummary,
 }: {
   hasDeepDive: boolean;
   hasFilesystemTools: boolean;
   hasDataWarehouses: boolean;
   hasAgentMemory: boolean;
+  activationSummary?: string | null;
 }): string {
   const parts: string[] = [
     INSTRUCTION_SECTIONS.primary,
@@ -294,6 +309,7 @@ function buildInstructions({
     hasDataWarehouses && INSTRUCTION_SECTIONS.warehouses,
     INSTRUCTION_SECTIONS.help,
     hasAgentMemory && INSTRUCTION_SECTIONS.memory,
+    buildActivationContext(activationSummary),
   ].filter((part): part is string => typeof part === "string");
 
   return parts.join("\n\n");
@@ -320,6 +336,7 @@ function _getDustLikeGlobalAgent(
     mcpServerViews,
     hasDeepDive,
     globalAgentContext,
+    activationSummary,
   }: DustLikeGlobalAgentArgs,
   {
     agentId,
@@ -418,6 +435,7 @@ function _getDustLikeGlobalAgent(
     hasFilesystemTools: companyDataAction !== null,
     hasDataWarehouses: dataWarehousesAction !== null,
     hasAgentMemory,
+    activationSummary,
   });
 
   const dustAgent = {
