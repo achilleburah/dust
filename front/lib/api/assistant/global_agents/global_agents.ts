@@ -89,6 +89,7 @@ import {
   getDataSourcesAndWorkspaceIdForGlobalAgents,
   getMCPServerViewsForGlobalAgents,
 } from "@app/lib/api/assistant/global_agents/tools";
+import { getWorkspaceActivation } from "@app/lib/api/onboarding/activation";
 import { isProviderWhitelisted } from "@app/lib/assistant";
 import type { Authenticator } from "@app/lib/auth";
 import { getFeatureFlags } from "@app/lib/auth";
@@ -547,6 +548,7 @@ function getGlobalAgent({
   hasDeepDive,
   hasSandbox,
   globalAgentContext,
+  activationSummary,
 }: {
   auth: Authenticator;
   sId: string | number;
@@ -557,6 +559,7 @@ function getGlobalAgent({
   hasDeepDive: boolean;
   hasSandbox: boolean;
   globalAgentContext?: GlobalAgentContext;
+  activationSummary?: string | null;
 }): AgentConfigurationType | null {
   const settings =
     globalAgentSettings.find((settings) => settings.agentId === sId) ?? null;
@@ -762,6 +765,7 @@ function getGlobalAgent({
         mcpServerViews,
         hasDeepDive,
         globalAgentContext,
+        activationSummary,
       });
       break;
     case GLOBAL_AGENTS_SID.DUST_HIGH:
@@ -1185,6 +1189,9 @@ export async function getGlobalAgents(
     variant === "full"
       ? await buildSidekickContext(auth, agentsIdsToFetch)
       : null;
+  const activationSummary = agentsIdsToFetch.includes(GLOBAL_AGENTS_SID.DUST)
+    ? (await getWorkspaceActivation(auth)).summary
+    : null;
 
   // For now we retrieve them all
   // We will store them in the database later to allow admin enable them or not
@@ -1199,6 +1206,7 @@ export async function getGlobalAgents(
       hasDeepDive: !isDeepDiveDisabled,
       hasSandbox: flags.includes("sandbox_tools"),
       globalAgentContext: options?.globalAgentContext,
+      activationSummary,
     })
   );
 

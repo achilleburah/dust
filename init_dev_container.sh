@@ -31,6 +31,10 @@ psql "$POSTGRES_URI" -c "CREATE DATABASE dust_connectors;";
 psql "$POSTGRES_URI" -c "CREATE DATABASE dust_connectors_test;";
 psql "$POSTGRES_URI" -c "CREATE DATABASE dust_oauth;";
 
+# Install deps
+npm install
+
+
 ## Initilizing Qdrant collections
 cd core/
 cargo run --bin qdrant_create_collection -- --cluster cluster-0 --provider openai --model text-embedding-3-large-1536
@@ -42,8 +46,12 @@ cargo run --bin elasticsearch_create_index -- --index-name data_sources_nodes --
 cargo run --bin elasticsearch_create_index -- --index-name data_sources --index-version 1 --skip-confirmation
 cd -
 
+## Building sdks before running tsx scripts
+cd sdks/js/
+npm run build
+cd -
+
 cd front/
-npm install
 npx tsx ./scripts/create_elasticsearch_index.ts --index-name agent_message_analytics --index-version 2 --skip-confirmation
 npx tsx ./scripts/create_elasticsearch_index.ts --index-name user_search --index-version 1 --skip-confirmation
 cd -

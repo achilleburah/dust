@@ -1,5 +1,6 @@
 import { ConversationContainerVirtuoso } from "@app/components/assistant/conversation/ConversationContainer";
 import { InputBarContext } from "@app/components/assistant/conversation/input_bar/InputBarContext";
+import { OnboardingProgress } from "@app/components/me/OnboardingProgress";
 import { useActiveConversationId } from "@app/hooks/useActiveConversationId";
 import { useOnboardingConversation } from "@app/hooks/useOnboardingConversation";
 import { useAuth, useWorkspace } from "@app/lib/auth/AuthContext";
@@ -67,13 +68,27 @@ export function ConversationPage() {
     }
   }, [setConversationKey, activeConversationId]);
 
+  const onboardingProgress =
+    activeConversationId === null ? (
+      <div className="px-4 pt-4 md:px-8">
+        <div className="mx-auto w-full max-w-conversation">
+          <OnboardingProgress owner={owner} defaultOpen={false} />
+        </div>
+      </div>
+    ) : null;
+
   return (
-    <ConversationContainerVirtuoso
-      // Key ensures the component re-renders when conversation changes except for shallow browse.
-      key={conversationKey}
-      owner={owner}
-      subscription={subscription}
-      user={user}
-    />
+    <div className="flex h-full flex-col">
+      {onboardingProgress}
+      <div className="min-h-0 flex-1">
+        <ConversationContainerVirtuoso
+          // Key ensures the component re-renders when conversation changes except for shallow browse.
+          key={conversationKey}
+          owner={owner}
+          subscription={subscription}
+          user={user}
+        />
+      </div>
+    </div>
   );
 }
